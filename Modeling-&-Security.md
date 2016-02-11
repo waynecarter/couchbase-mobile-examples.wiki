@@ -55,6 +55,14 @@ function (doc, oldDoc) {
         // Add user to moderator role.
         role(doc.username, "moderator");
       }
+      
+      // Add doc to the user's channel.
+      channel(doc.username);
+    }
+
+    /* Grant Read Access */ {
+      // Grant user access to their channel.
+      access(doc.username, doc.username);
     }
   } else if (getType() == "task-list") {
     /* Control Write Access */ {
