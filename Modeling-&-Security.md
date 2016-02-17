@@ -38,9 +38,9 @@ function (doc, oldDoc) {
         if (isCreate()) {
           // We use a key pattern to ensure unique moderators within the system, 
           // so we need to ensure that doc._id matches the pattern
-          // moderator:{username}.
-          if (doc._id != "moderator:" + doc.username) {
-            throw({forbidden: "_id must match the pattern moderator:{username}."});
+          // moderator.{username}.
+          if (doc._id != "moderator." + doc.username) {
+            throw({forbidden: "_id must match the pattern moderator.{username}."});
           }
         } else {
           // doc._id is tied to username, validated during create, and must remain this
@@ -82,7 +82,7 @@ function (doc, oldDoc) {
         
         if (isCreate()) {
           // Validate that the _id is prefixed by owner.
-          validatePrefix("_id", doc._id, "owner", doc.owner + ":");
+          validatePrefix("_id", doc._id, "owner", doc.owner + ".");
         } else {
           // Don’t allow task-list ownership to be changed.
           validateReadOnly("owner", doc.owner, oldDoc.owner);
@@ -92,18 +92,18 @@ function (doc, oldDoc) {
     
     /* Route */ {
       // Add doc to task-list's channel.
-      channel("task-list:" + doc._id);
+      channel("task-list." + doc._id);
       channel("moderators");
     }
 
     /* Grant Read Access */ {
       // Grant task-list owner access to the task-list, its tasks, and its users.
-      access(doc.owner, "task-list:" + doc._id);
-      access(doc.owner, "task-list:" + doc._id + ":users");
+      access(doc.owner, "task-list." + doc._id);
+      access(doc.owner, "task-list." + doc._id + ".users");
     }
   } else if (getType() == "task") {
     /* Control Write Access */ {
-      requireUserOrAccess(doc.taskList.owner, "task-list:" + doc.taskList.id);
+      requireUserOrAccess(doc.taskList.owner, "task-list." + doc.taskList.id);
     }
     
     /* Validate */ {
@@ -116,7 +116,7 @@ function (doc, oldDoc) {
         if (isCreate()) {
           // Validate that the taskList.id is prefixed by taskList.owner.  We only need to
           // validate this during create because these fields are read-only after create.
-          validatePrefix("taskList.id", doc.taskList.id, "taskList.owner", doc.taskList.owner + ":");
+          validatePrefix("taskList.id", doc.taskList.id, "taskList.owner", doc.taskList.owner + ".");
         } else {
           // Don’t allow tasks to be moved to another task-list.
           validateReadOnly("taskList.id", doc.taskList.id, oldDoc.taskList.id);
@@ -127,10 +127,10 @@ function (doc, oldDoc) {
     
     /* Route */ {
       // Add doc to task-list and moderators channel.
-      channel("task-list:" + doc.taskList.id);
+      channel("task-list." + doc.taskList.id);
       channel("moderators");
     }
-  } else if (getType() == "task-list:user") {
+  } else if (getType() == "task-list.user") {
     /* Control Write Access */ {
       requireUserOrRole(doc.taskList.owner, "moderator");
     }
@@ -144,13 +144,13 @@ function (doc, oldDoc) {
         
         if (isCreate()) {
           // We use a key pattern to ensure unique users w/in a list, so we need to
-          // ensure that doc._id matches the pattern {taskList.id}:{username}.
-          if (doc._id != doc.taskList.id + ":" + doc.username) {
-            throw({forbidden: "_id must match the pattern {taskList.id}:{username}."});
+          // ensure that doc._id matches the pattern {taskList.id}.{username}.
+          if (doc._id != doc.taskList.id + "." + doc.username) {
+            throw({forbidden: "_id must match the pattern {taskList.id}.{username}."});
           }
           
           // Validate that the taskList.id is prefixed by taskList.owner.
-          validatePrefix("taskList.id", doc.taskList.id, "taskList.owner", doc.taskList.owner + ":");
+          validatePrefix("taskList.id", doc.taskList.id, "taskList.owner", doc.taskList.owner + ".");
         } else {
           // Don’t allow users to be moved to another task-list.  Also, doc._id is tied to
           // these values, validated during create, and must remain this way to ensure
@@ -163,13 +163,13 @@ function (doc, oldDoc) {
     
     /* Route */ {
       // Add doc to task-list users and moderators channel.
-      channel("task-list:" + doc.taskList.id + ":users");
+      channel("task-list." + doc.taskList.id + ".users");
       channel("moderators");
     }
     
     /* Grant Read Access */ {
       // Grant the user access to the task-list and its tasks.
-      access(doc.username, "task-list:" + doc.taskList.id);
+      access(doc.username, "task-list." + doc.taskList.id);
     }
   } else {
     // Log invalid document type error.
