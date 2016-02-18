@@ -27,7 +27,7 @@ function (doc, oldDoc) {
   if (getType() == "moderator") {
     /* Control Write Access */ {
       // Only allow admins to add/remove moderators.
-      requireRole("admin");
+      requireRole("role:admin");
     }
     
     /* Validate */ {
@@ -53,7 +53,7 @@ function (doc, oldDoc) {
     /* Route */ {
       if (!isDelete()) {
         // Add user to moderator role.
-        role(doc.username, "moderator");
+        role(doc.username, "role:moderator");
       }
       
       // Add doc to the user's channel.
@@ -70,7 +70,7 @@ function (doc, oldDoc) {
         // Only allow users to create task-lists for themselves.
         requireUser(doc.owner);
       } else {
-        requireUserOrRole(doc.owner, "moderator");
+        requireUserOrRole(doc.owner, "role:moderator");
       }
     }
     
@@ -132,7 +132,7 @@ function (doc, oldDoc) {
     }
   } else if (getType() == "task-list.user") {
     /* Control Write Access */ {
-      requireUserOrRole(doc.taskList.owner, "moderator");
+      requireUserOrRole(doc.taskList.owner, "role:moderator");
     }
     
     /* Validate */ {
