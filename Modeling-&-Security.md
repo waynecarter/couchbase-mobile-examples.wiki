@@ -27,7 +27,7 @@ function (doc, oldDoc) {
   if (getType() == "moderator") {
     /* Control Write Access */ {
       // Only allow admins to add/remove moderators.
-      requireRole("role:admin");
+      requireRole("admin");
     }
     
     /* Validate */ {
@@ -70,7 +70,7 @@ function (doc, oldDoc) {
         // Only allow users to create task-lists for themselves.
         requireUser(doc.owner);
       } else {
-        requireUserOrRole(doc.owner, "role:moderator");
+        requireUserOrRole(doc.owner, "moderator");
       }
     }
     
@@ -132,7 +132,7 @@ function (doc, oldDoc) {
     }
   } else if (getType() == "task-list.user") {
     /* Control Write Access */ {
-      requireUserOrRole(doc.taskList.owner, "role:moderator");
+      requireUserOrRole(doc.taskList.owner, "moderator");
     }
     
     /* Validate */ {
