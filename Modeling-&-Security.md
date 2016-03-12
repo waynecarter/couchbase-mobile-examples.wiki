@@ -23,18 +23,18 @@ function (doc, oldDoc) {
       validateReadOnly("type", doc.type, oldDoc.type);
     }
   }
-  
+
   if (getType() == "moderator") {
     /* Control Write Access */ {
       // Only allow admins to add/remove moderators.
       requireRole("admin");
     }
-    
+
     /* Validate */ {
       if (!isDelete()) {
         // Validate required fields.
         validateNotEmpty("username", doc.username);
-        
+
         if (isCreate()) {
           // We use a key pattern to ensure unique moderators within the system, 
           // so we need to ensure that doc._id matches the pattern
@@ -49,18 +49,23 @@ function (doc, oldDoc) {
         }
       }
     }
-    
+
     /* Route */ {
       if (!isDelete()) {
         // Add user to moderator role.
         role(doc.username, "role:moderator");
       }
-      
+
       // Add doc to the user's channel.
       channel(doc.username);
     }
 
     /* Grant Read Access */ {
+      if (!isDelete()) {
+        // Grant user access to moderators channel.
+        access(doc.username, "moderators");
+      }
+
       // Grant user access to their channel.
       access(doc.username, doc.username);
     }
@@ -73,13 +78,13 @@ function (doc, oldDoc) {
         requireUserOrRole(doc.owner, "moderator");
       }
     }
-    
+
     /* Validate */ {
       if (!isDelete()) {
         // Validate required fields.
         validateNotEmpty("name", doc.name);
         validateNotEmpty("owner", doc.owner);
-        
+
         if (isCreate()) {
           // Validate that the _id is prefixed by owner.
           validatePrefix("_id", doc._id, "owner", doc.owner + ".");
@@ -89,7 +94,7 @@ function (doc, oldDoc) {
         }
       }
     }
-    
+
     /* Route */ {
       // Add doc to task-list's channel.
       channel("task-list." + doc._id);
@@ -105,14 +110,14 @@ function (doc, oldDoc) {
     /* Control Write Access */ {
       requireUserOrAccess(doc.taskList.owner, "task-list." + doc.taskList.id);
     }
-    
+
     /* Validate */ {
       if (!isDelete()) {
         // Validate required fields.
         validateNotEmpty("taskList.id", doc.taskList.id);
         validateNotEmpty("taskList.owner", doc.taskList.owner);
         validateNotEmpty("task", doc.task);
-        
+
         if (isCreate()) {
           // Validate that the taskList.id is prefixed by taskList.owner.  We only need to
           // validate this during create because these fields are read-only after create.
@@ -124,7 +129,7 @@ function (doc, oldDoc) {
         }
       }
     }
-    
+
     /* Route */ {
       // Add doc to task-list and moderators channel.
       channel("task-list." + doc.taskList.id);
@@ -134,21 +139,21 @@ function (doc, oldDoc) {
     /* Control Write Access */ {
       requireUserOrRole(doc.taskList.owner, "moderator");
     }
-    
+
     /* Validate */ {
       if (!isDelete()) {
         // Validate required fields.
         validateNotEmpty("taskList.id", doc.taskList.id);
         validateNotEmpty("taskList.owner", doc.taskList.owner);
         validateNotEmpty("username", doc.username);
-        
+
         if (isCreate()) {
           // We use a key pattern to ensure unique users w/in a list, so we need to
           // ensure that doc._id matches the pattern {taskList.id}.{username}.
           if (doc._id != doc.taskList.id + "." + doc.username) {
             throw({forbidden: "_id must match the pattern {taskList.id}.{username}."});
           }
-          
+
           // Validate that the taskList.id is prefixed by taskList.owner.
           validatePrefix("taskList.id", doc.taskList.id, "taskList.owner", doc.taskList.owner + ".");
         } else {
@@ -160,13 +165,13 @@ function (doc, oldDoc) {
         }
       }
     }
-    
+
     /* Route */ {
       // Add doc to task-list users and moderators channel.
       channel("task-list." + doc.taskList.id + ".users");
       channel("moderators");
     }
-    
+
     /* Grant Read Access */ {
       // Grant the user access to the task-list and its tasks.
       access(doc.username, "task-list." + doc.taskList.id);
@@ -174,7 +179,7 @@ function (doc, oldDoc) {
   } else {
     // Log invalid document type error.
     log("Invalid document type: " + doc.type);
-    
+
     throw({forbidden: "Invalid document type: " + doc.type});
   }
 
